@@ -10,18 +10,25 @@ name = "gigatoken_rs"
 crate-type = ["cdylib", "lib"]
 
 [features]
-default = ["abi3"]
-# The wheel's stable ABI. A crate that links gigatoken into its own Python
-# module turns default features off and keeps its own ABI setting.
-abi3 = ["pyo3/abi3-py310"]
+default = ["python"]
+# The wheel's Python module (`gigatoken.gigatoken_rs`), its stable ABI and
+# BPE training. A Rust crate that links only the encoder and loaders turns
+# default features off, which drops pyo3, numpy and indicatif.
+python = ["dep:pyo3", "dep:numpy", "dep:indicatif", "pyo3/abi3-py310"]
+
+# The command-line tool trains with indicatif's progress bars.
+[[bin]]
+name = "gigatoken"
+path = "src/main.rs"
+required-features = ["python"]
 
 [dependencies]
 dashmap = "6.1"
-indicatif = "0.18"
+indicatif = { version = "0.18", optional = true }
 itertools = "0.15"
 priority-queue = "2.0"
-pyo3 = { version = "0.30", features = ["eyre"] }
-numpy = "0.30"
+pyo3 = { version = "0.30", features = ["eyre"], optional = true }
+numpy = { version = "0.30", optional = true }
 rayon = "1.11"
 rustc-hash = "2.1"
 memmap2 = { version = "0.9", features = ["stable_deref_trait"] }
