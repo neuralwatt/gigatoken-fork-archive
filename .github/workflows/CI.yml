@@ -16,6 +16,14 @@ permissions:
   contents: read
 
 jobs:
+  # The crate as a Rust dependency links it (nwcore): no Python module.
+  rust-lib:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check the library without the python feature
+        run: cargo check --lib --no-default-features --locked
+
   # The targets wheels.yml ships, built as it builds them.
   wheels:
     runs-on: ${{ matrix.runner }}
